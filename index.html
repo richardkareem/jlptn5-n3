@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT Practice N5–N3 (Exam Mode)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="description" content="Standalone JLPT practice for N5–N3. Reading, Grammar, Listening (TTS), Speaking (ASR), scoring, and timer.">
+<style>
+  /* ====== Aurora Lite Theme (High Contrast, Accessible) ====== */
+  :root{
+    --bg: #f8fafc;           /* page background */
+    --paper: #ffffff;        /* card background */
+    --ink: #0f172a;          /* main text */
+    --muted: #475569;        /* secondary text */
+    --line: #e2e8f0;         /* dividers */
+    --brand: #2563eb;        /* primary accent (blue-600) */
+    --brand-strong: #1e40af; /* primary darker */
+    --accent: #0ea5e9;       /* cyan-500 for lights */
+    --good: #16a34a;         /* correct */
+    --bad: #dc2626;          /* wrong */
+    --warn: #eab308;         /* warning */
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    line-height:1.55;
+    font-size:16px;
+  }
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header,footer,main{max-width:1100px;margin:0 auto;padding:16px}
+
+  /* Layout */
+  .top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand img{width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+  .h1{font-weight:800;font-size:22px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .wrap{display:grid;grid-template-columns:1fr;gap:16px}
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    box-shadow:0 8px 24px rgba(15,23,42,.04);
+  }
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;gap:12px}
+  .section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .title{font-weight:700;margin:0 0 4px 0;font-size:18px}
+  .muted{color:var(--muted);font-size:14px}
+
+  /* Buttons */
+  .btn{
+    appearance:none; border:1px solid var(--line);
+    background:#f1f5f9; color:#0f172a;
+    border-radius:10px; padding:10px 14px; font-weight:600; cursor:pointer;
+    transition:transform .06s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px); background:#e2e8f0}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{
+    background:var(--brand); color:#fff; border-color:var(--brand-strong);
+    box-shadow:0 8px 16px rgba(37,99,235,.18);
+  }
+  .btn.primary:hover{background:var(--brand-strong)}
+  .btn.ghost{background:#fff;color:var(--brand);border-color:var(--brand)}
+  .btn.ghost:hover{background:#eef2ff}
+  .btn.warn{background:var(--warn);color:#111;border-color:#b45309}
+
+  .level-pill{
+    padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    cursor:pointer;color:#111;font-weight:600;
+  }
+  .level-pill:hover{background:#f1f5f9}
+  .level-pill.active{outline:2px solid #bfdbfe;background:#eff6ff}
+
+  /* Question blocks */
+  .passage{
+    background:#f8fafc;border:1px solid var(--line);
+    padding:12px;border-radius:10px;white-space:pre-wrap
+  }
+  .choice{
+    display:flex;gap:10px;align-items:flex-start;
+    background:#fff;border:2px solid #e5e7eb;padding:12px;border-radius:12px;cursor:pointer;
+  }
+  .choice:hover{border-color:#cbd5e1;background:#f8fafc}
+  .choice.correct{border-color:var(--good); background:#ecfdf5}
+  .choice.wrong{border-color:var(--bad); background:#fef2f2}
+
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe}
+  .timer{font-weight:800; letter-spacing:.4px}
+  .progress{height:10px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;overflow:hidden}
+  .progress .bar{height:100%;background:linear-gradient(90deg,#60a5fa,#22d3ee);width:0%}
+
+  .kbd{font-size:12px;background:#fff;border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:#111}
+  .sr-note{font-size:12px;color:var(--muted)}
+
+  /* Inputs */
+  .input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111}
+
+  .bottom{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <img src="https://images.unsplash.com/photo-1549693578-d683be217e58?q=80&w=256&auto=format&fit=crop" alt="Japan flag lanterns">
+      <div>
+        <div class="h1">JLPT Practice</div>
+        <div class="sub">N5–N3 • Reading / Grammar / Listening (TTS) / Speaking (ASR) • Single-file static</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="aboutBtn">About</button>
+      <button class="btn primary" id="startBtn">Start</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="muted">
+  Images via Unsplash (free). This single HTML works offline (except speech features). Best in Chrome/Edge.
+</footer>
+
+<script>
+/* ==================== DATA ==================== */
+const DB = {
+  minutes: { N5: 25, N4: 30, N3: 35 }, // exam timer per level
+  levels: ["N5","N4","N3"],
+  pool: {
+    N5: [
+      {type:"mc", section:"vocab", q:"「みず」を英語で？", c:["water","milk","fire","sky"], a:0},
+      {type:"mc", section:"vocab", q:"「でんしゃ」は？", c:["train","car","plane","ship"], a:0},
+      {type:"mc", section:"vocab", q:"数「四」は？", c:["いち","よん","なな","きゅう"], a:1},
+      {type:"mc", section:"vocab", q:"「学生」の読みは？", c:["がっこう","がくせい","せんせい","しょうがく"], a:1},
+      {type:"mc", section:"vocab", q:"「食べる」のます形は？", c:["食べます","食べた","食べない","食べろ"], a:0},
+      {type:"mc", section:"vocab", q:"「高い」の反対は？", c:["やすい","おおきい","ちいさい","すずしい"], a:0},
+      {type:"mc", section:"grammar", q:"私は学校(   )行きます。", c:["が","を","に","で"], a:2},
+      {type:"mc", section:"grammar", q:"りんご(   )食べます。", c:["を","に","が","で"], a:0},
+      {type:"mc", section:"grammar", q:"東京(   )来ました。", c:["から","まで","より","へ"], a:0},
+      {type:"mc", section:"grammar", q:"毎朝七時(   )起きます。", c:["で","まで","に","が"], a:2},
+      {type:"mc", section:"reading", p:"きのう、私は母とスーパーへ行きました。安い牛乳を買って、家でカレーを作りました。", q:"きのう、どこへ行きましたか。", c:["学校","スーパー","会社","図書館"], a:1},
+      {type:"mc", section:"reading", p:"私は毎日、八時に学校へ行きます。土曜日と日曜日は行きません。", q:"土曜日はどうしますか。", c:["学校へ行く","学校へ行かない","図書館へ行く","仕事へ行く"], a:1},
+      {type:"mc", section:"listening", tts:"いま なんじ ですか。", q:"これは何を聞いていますか。", c:["場所","時間","天気","名前"], a:1},
+      {type:"mc", section:"listening", tts:"このみちを まっすぐ いって ください。", q:"何をしていますか。", c:["謝る","道案内","自己紹介","買い物"], a:1},
+      {type:"sp", section:"speaking", q:"「はじめまして」と言ってください。", expected:"はじめまして"},
+      {type:"sp", section:"speaking", q:"「ありがとうございます」と言ってください。", expected:"ありがとうございます"},
+      {type:"mc", section:"vocab", q:"「本」を英語で？", c:["book","pen","desk","bag"], a:0},
+      {type:"mc", section:"grammar", q:"日本語(   )べんきょうします。", c:["を","で","に","が"], a:1},
+      {type:"mc", section:"reading", p:"田中さんは来週、大阪へ出張します。火曜日の朝に出発します。", q:"出発はいつですか。", c:["火曜日の朝","水曜日の朝","火曜日の夜","来月"], a:0},
+      {type:"mc", section:"listening", tts:"きょうは あめ です。かさを もって ください。", q:"何を伝えていますか。", c:["雪です","雨です","晴れです","曇りです"], a:1}
+    ],
+    N4: [
+      {type:"mc", section:"vocab", q:"「必要」の反対は？", c:["不要","無事","不足","無理"], a:0},
+      {type:"mc", section:"vocab", q:"「予定」の意味は？", c:["計画","方法","結果","理由"], a:0},
+      {type:"mc", section:"grammar", q:"雨(   )から、出かけません。", c:["ので","のに","でも","なら"], a:0},
+      {type:"mc", section:"grammar", q:"日本へ行く(   )貯金しています。", c:["ために","ように","ことに","のに"], a:0},
+      {type:"mc", section:"reading", p:"駅の近くに新しい図書館ができました。平日は9時から開いています。", q:"いつ開きますか。", c:["土日だけ","平日9時から","毎日24時間","平日21時から"], a:1},
+      {type:"mc", section:"reading", p:"この店では、飲み物を注文するとケーキが半額になります。", q:"どうすればケーキが安くなる？", c:["飲み物を注文","10時に行く","会員になる","雨の日に行く"], a:0},
+      {type:"mc", section:"listening", tts:"この電車は新宿に止まりますか。", q:"何を聞いていますか。", c:["駅","料金","座席","時間"], a:0},
+      {type:"mc", section:"listening", tts:"会議は十分ほど おくれます。", q:"何がわかる？", c:["早くなる","遅れる","中止","場所変更"], a:1},
+      {type:"sp", section:"speaking", q:"「すみません、もう一度お願いします」と言ってください。", expected:"すみません、もう一度お願いします"},
+      {type:"sp", section:"speaking", q:"「よろしくお願いします」と丁寧に言ってください。", expected:"よろしくお願いします"},
+      {type:"mc", section:"vocab", q:"「経験」の読みは？", c:["けいけん","けいけい","けんけい","けんけん"], a:0},
+      {type:"mc", section:"grammar", q:"もし時間が(   )なら、映画に行きましょう。", c:["あれば","あると","あって","あり"], a:0},
+      {type:"mc", section:"reading", p:"来月から新しいプロジェクトが始まるので、準備が必要です。", q:"今何をする？", c:["準備する","休む","終わる","発表する"], a:0},
+      {type:"mc", section:"listening", tts:"窓を あけても いいですか。", q:"これは何？", c:["依頼","命令","謝罪","挨拶"], a:0}
+    ],
+    N3: [
+      {type:"mc", section:"vocab", q:"「避ける」の読みは？", c:["さける","よける","さげる","ささえる"], a:0},
+      {type:"mc", section:"vocab", q:"「著しい」の意味は？", c:["めだたない","いちじるしい","うつくしい","うらやましい"], a:1},
+      {type:"mc", section:"grammar", q:"雨(   )ずに出かけた。", c:["降ら","降り","降る","降って"], a:1},
+      {type:"mc", section:"grammar", q:"疲れた(   )、少し休みましょう。", c:["からには","ものの","ので","わりに"], a:2},
+      {type:"mc", section:"reading", p:"近年、在宅勤務が普及し、働き方が多様化している。通勤時間が不要になった一方、自己管理能力が求められている。", q:"課題は何？", c:["自己管理","通勤費増","通信低下","出張増"], a:0},
+      {type:"mc", section:"reading", p:"新製品は価格を抑えつつ、性能を維持した。市場の反応は上々である。", q:"どんな製品？", c:["高価で高性能","安価で高性能","安価で低性能","高価で低性能"], a:1},
+      {type:"mc", section:"listening", tts:"打ち合わせは午後三時からに変更になりました。", q:"何がわかった？", c:["場所","人数","時間","費用"], a:2},
+      {type:"mc", section:"listening", tts:"資料を 共有 しましたので、ご確認ください。", q:"何を求めている？", c:["確認","出席","延期","謝罪"], a:0},
+      {type:"sp", section:"speaking", q:"「よろしくお願いいたします」と丁寧に言ってください。", expected:"よろしくお願いいたします"},
+      {type:"sp", section:"speaking", q:"「お世話になっております」と言ってください。", expected:"お世話になっております"},
+      {type:"mc", section:"vocab", q:"「概ね」の読みは？", c:["おおむね","かいね","がいね","がいむね"], a:0},
+      {type:"mc", section:"grammar", q:"彼は忙しい(   )、手伝ってくれた。", c:["くせに","ものの","ながら","にもかかわらず"], a:3},
+      {type:"mc", section:"reading", p:"売上は前期比で10％増加したが、原価の上昇により利益は横ばいであった。", q:"利益はどうなった？", c:["増加","減少","横ばい","不明"], a:2},
+      {type:"mc", section:"listening", tts:"本日のセールは午後八時までです。", q:"何の情報？", c:["場所","時間","人数","金額"], a:1}
+    ]
+  }
+};
+
+/* ==================== STATE ==================== */
+const State = {
+  level: "N5",
+  started: false,
+  timer: 0,
+  timerId: null,
+  index: 0,
+  items: [],
+  score: 0,
+  answers: [],
+  voice: null,
+  rec: null
+};
+
+/* ==================== UTIL ==================== */
+const $ = (s, r=document)=>r.querySelector(s);
+const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function normalize(s){return (s||"").replace(/\s+/g,"").toLowerCase()}
+function lev(a,b){a=normalize(a);b=normalize(b);const m=a.length,n=b.length;const d=Array.from({length:m+1},()=>Array(n+1).fill(0));for(let i=0;i<=m;i++)d[i][0]=i;for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++){for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c)}}return d[m][n]}
+function sim(a,b){const L=Math.max(normalize(a).length,normalize(b).length)||1;return 1-lev(a,b)/L}
+
+/* ==================== AUDIO (TTS) ==================== */
+function loadJPVoice(){
+  return new Promise(res=>{
+    const pick=()=>{
+      const vs=speechSynthesis.getVoices();
+      return vs.find(v=>/ja|日本語/i.test(v.lang+v.name))||vs[0]||null;
+    };
+    const v=pick(); if(v) return res(v);
+    speechSynthesis.onvoiceschanged=()=>res(pick());
+  });
+}
+function speakJP(text){
+  if(!State.voice){alert("Japanese TTS voice not found on this device.");return;}
+  const u=new SpeechSynthesisUtterance(text); u.voice=State.voice; u.rate=.95; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ==================== SPEECH RECOGNITION ==================== */
+function initASR(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const rec=new SR();
+  rec.lang="ja-JP"; rec.interimResults=false; rec.maxAlternatives=3;
+  return rec;
+}
+
+/* ==================== RENDERERS ==================== */
+function viewHome(){
+  const root=document.createElement("section");
+  root.className="wrap";
+
+  const hero=document.createElement("div");
+  hero.className="card";
+  hero.innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="title" style="font-size:20px">Pilih Level & Mode Ujian</div>
+        <div class="muted">Soal campuran (kosakata, tata bahasa, membaca, mendengar, bicara). Timer otomatis—waktu habis akan tersubmit.</div>
+      </div>
+      <div class="badge">Single file • Offline-ready</div>
+    </div>
+    <div class="row" style="margin-top:10px" id="lvl"></div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <button class="btn primary" id="fullBtn">Mulai Full Test</button>
+      <button class="btn" id="customBtn">Pilih Bagian</button>
+    </div>
+  `;
+  const lvl=$('#lvl',hero);
+  DB.levels.forEach(l=>{
+    const b=document.createElement("button");
+    b.className="level-pill"+(l===State.level?' active':'');
+    b.textContent=`${l} • ${DB.minutes[l]} menit`;
+    b.onclick=()=>{$$(".level-pill",hero).forEach(x=>x.classList.remove('active')); b.classList.add('active'); State.level=l;};
+    lvl.appendChild(b);
+  });
+  root.appendChild(hero);
+
+  const tips=document.createElement("div");
+  tips.className="card";
+  tips.innerHTML=`
+    <div class="title">Petunjuk</div>
+    <ul class="muted">
+      <li>Listening memakai <span class="kbd">SpeechSynthesis</span> (TTS) Jepang pada perangkat kamu.</li>
+      <li>Speaking memakai <span class="kbd">SpeechRecognition</span> (Chrome/Edge disarankan).</li>
+      <li>Hasil tampil di akhir ujian dan dapat diunduh (JSON).</li>
+    </ul>`;
+  root.appendChild(tips);
+
+  $('#fullBtn',hero).onclick=()=>startExam();
+  $('#customBtn',hero).onclick=()=>viewSectionPicker();
+
+  setView(root);
+}
+
+function viewSectionPicker(){
+  const root=document.createElement("section"); root.className="wrap";
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML=`
+    <div class="title" style="font-size:18px;margin-bottom:8px">Pilih Bagian (Level ${State.level})</div>
+    <div class="section-grid" id="secgrid"></div>
+  `;
+  const sections=["vocab","grammar","reading","listening","speaking"];
+  const label={vocab:"Kosakata",grammar:"Tata Bahasa",reading:"Membaca",listening:"Mendengar",speaking:"Bicara"};
+  const grid=$("#secgrid",card);
+
+  sections.forEach(sec=>{
+    const box=document.createElement("div"); box.className="card";
+    box.innerHTML=`
+      <div class="title">${label[sec]}</div>
+      <div class="muted">Kerjakan soal khusus bagian ${label[sec]}.</div>
+      <div class="bottom">
+        <span class="badge">${State.level}</span>
+        <button class="btn primary">Mulai</button>
+      </div>
+    `;
+    $("button",box).onclick=()=>{
+      buildItems(sec);
+      beginTimer(DB.minutes[State.level]); // same timer
+      State.index=0; State.score=0; State.answers=[];
+      viewQuestion();
+    };
+    grid.appendChild(box);
+  });
+
+  root.appendChild(card);
+  setView(root);
+}
+
+function buildItems(section=null){
+  const pool=DB.pool[State.level].filter(it=>!section || it.section===section);
+  const items=shuffle(pool.slice());
+  State.items=items;
+}
+
+function startExam(){
+  buildItems(null);
+  State.index=0; State.score=0; State.answers=[];
+  beginTimer(DB.minutes[State.level]);
+  viewQuestion();
+}
+
+function beginTimer(mins){
+  clearInterval(State.timerId);
+  State.timer = mins*60;
+  State.timerId = setInterval(()=>{
+    State.timer--;
+    updateTimerUI();
+    if(State.timer<=0){
+      clearInterval(State.timerId);
+      submitExam(true);
+    }
+  },1000);
+}
+
+function timeString(s){
+  s = Math.max(0,s|0);
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  const ss = String(s%60).padStart(2,'0');
+  return m+":"+ss;
+}
+
+function updateTimerUI(){
+  const t=$(".timer"); if(t) t.textContent="⏱ "+timeString(State.timer);
+  const prog=$(".progress .bar"); if(prog){ const total=DB.minutes[State.level]*60; const pct= (100*(total-State.timer)/total); prog.style.width=pct+"%"; }
+}
+
+function setView(node){ const app=$("#app"); app.innerHTML=""; app.appendChild(node); }
+
+function viewQuestion(){
+  const it = State.items[State.index];
+  if(!it) return submitExam(false);
+  const total = State.items.length;
+  const wrap=document.createElement("div"); wrap.className="card grid";
+  const head=document.createElement("div");
+  head.className="bottom";
+  head.innerHTML=`
+    <div class="row">
+      <span class="badge">${State.level}</span>
+      <span class="badge">${it.section}</span>
+      <span class="badge">${State.index+1}/${total}</span>
+    </div>
+    <div class="row">
+      <div class="timer">⏱ ${timeString(State.timer)}</div>
+    </div>
+  `;
+  wrap.appendChild(head);
+
+  if(it.p){ const pass=document.createElement("div"); pass.className="passage"; pass.textContent=it.p; wrap.appendChild(pass); }
+
+  const q=document.createElement("div"); q.className="title"; q.style.fontSize="18px"; q.textContent=it.q; wrap.appendChild(q);
+
+  if(it.tts){
+    const row=document.createElement("div"); row.className="row";
+    const play=document.createElement("button"); play.className="btn"; play.textContent="▶️ Putar Kalimat (TTS)";
+    const stop=document.createElement("button"); stop.className="btn"; stop.textContent="⏹ Hentikan";
+    play.onclick=()=>speakJP(it.tts);
+    stop.onclick=()=>speechSynthesis.cancel();
+    row.append(play,stop);
+    wrap.appendChild(row);
+  }
+
+  let answered=false;
+
+  if(it.type==="mc"){
+    const choices=document.createElement("div"); choices.className="grid";
+    it.c.forEach((txt, i)=>{
+      const ch=document.createElement("div"); ch.className="choice";
+      ch.innerHTML=`<div><b>${String.fromCharCode(65+i)}.</b></div><div>${txt}</div>`;
+      ch.onclick=()=>{
+        if(answered) return;
+        answered=true;
+        const correct=i===it.a;
+        if(correct) { ch.classList.add("correct"); State.score++; } else { ch.classList.add("wrong"); }
+        $$(".choice",choices)[it.a].classList.add("correct");
+        State.answers.push({idx:State.index, picked:i, correct, item:it});
+      };
+      choices.appendChild(ch);
+    });
+    wrap.appendChild(choices);
+  } else if(it.type==="sp"){
+    const area=document.createElement("div"); area.className="grid";
+    const exp=document.createElement("div"); exp.className="muted"; exp.innerHTML=`Target: <code>${it.expected}</code>`;
+    const btn=document.createElement("button"); btn.className="btn primary"; btn.textContent="🎤 Rekam & Nilai";
+    const note=document.createElement("div"); note.className="sr-note"; note.textContent="Chrome/Edge disarankan. Bagian Bicara tidak dihitung di skor otomatis.";
+    const out=document.createElement("div"); out.className="muted";
+    btn.onclick=()=>{
+      if(!State.rec){ alert("Browser tidak mendukung SpeechRecognition untuk Jepang."); return; }
+      btn.disabled=true; btn.textContent="Mendengarkan...";
+      State.rec.onresult=(ev)=>{
+        const alts=[]; for(const r of ev.results){ for(const a of r){ alts.push(a.transcript); } }
+        const said=alts[0]||""; const sc=Math.round(sim(said,it.expected)*100);
+        out.innerHTML=`Anda berkata: <b>${said}</b> • Kecocokan: <b>${sc}%</b>`;
+        btn.disabled=false; btn.textContent="🎤 Rekam & Nilai";
+        if(!answered){ State.answers.push({idx:State.index, said, item:it}); answered=true; }
+      };
+      State.rec.onerror=()=>{ btn.disabled=false; btn.textContent="🎤 Rekam & Nilai"; alert("Gagal mengenali suara."); };
+      State.rec.onend=()=>{ btn.disabled=false; btn.textContent="🎤 Rekam & Nilai"; };
+      State.rec.start();
+    };
+    area.append(exp, btn, note, out);
+    wrap.appendChild(area);
+  }
+
+  const prog=document.createElement("div"); prog.className="progress"; prog.innerHTML='<div class="bar"></div>'; wrap.appendChild(prog);
+
+  const nav=document.createElement("div"); nav.className="bottom";
+  const back=document.createElement("button"); back.className="btn"; back.textContent="⟵ Kembali";
+  const next=document.createElement("button"); next.className="btn primary"; next.textContent="Selanjutnya ⟶";
+  back.onclick=()=>{ State.index = Math.max(0, State.index-1); viewQuestion(); };
+  next.onclick=()=>{ State.index++; if(State.index>=State.items.length) submitExam(false); else viewQuestion(); };
+  nav.append(back,next);
+  wrap.appendChild(nav);
+
+  setView(wrap);
+  updateTimerUI();
+}
+
+function submitExam(timeout){
+  clearInterval(State.timerId);
+  const total=State.items.filter(x=>x.type==="mc").length;
+  const pct = Math.round((State.score/Math.max(1,total))*100);
+  const level=State.level;
+  let passLevel = (pct>=70) ? "Lulus (perkiraan setara target level)" : "Perlu latihan lagi";
+  if(level==="N5"){ passLevel = (pct>=60) ? "Lulus (≈N5)" : "Belum lulus (≈N5)"; }
+  if(level==="N4"){ passLevel = (pct>=65) ? "Lulus (≈N4)" : "Belum lulus (≈N4)"; }
+  if(level==="N3"){ passLevel = (pct>=70) ? "Lulus (≈N3)" : "Belum lulus (≈N3)"; }
+
+  const root=document.createElement("section"); root.className="wrap";
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML=`
+    <div class="bottom">
+      <div class="title" style="font-size:18px">Ringkasan Ujian (${level})</div>
+      <span class="badge">${timeout?"Waktu habis":"Selesai"}</span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="badge">Skor: <b>${State.score}</b> dari ${total} ( ${pct}% )</div>
+      <div class="badge">${passLevel}</div>
+    </div>
+    <div class="muted" style="margin-top:8px">Catatan: Bagian Bicara tidak dihitung ke skor otomatis (alat bantu latihan).</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="dl">Download Hasil (JSON)</button>
+      <button class="btn" id="again">Mulai Lagi</button>
+      <button class="btn" id="home">Beranda</button>
+    </div>
+  `;
+  root.appendChild(card);
+
+  $("#dl",card).onclick=()=>{
+    const payload = {
+      time: new Date().toISOString(),
+      level, score: State.score, total, percent: pct,
+      answers: State.answers.map(a=>({index:a.idx, correct:a.correct, picked:a.picked, said:a.said, section:a.item?.section, q:a.item?.q}))
+    };
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob); const a=document.createElement("a");
+    a.href=url; a.download=`jlpt_result_${level}.json`; a.click(); URL.revokeObjectURL(url);
+  };
+  $("#again",card).onclick=()=>startExam();
+  $("#home",card).onclick=()=>viewHome();
+
+  setView(root);
+}
+
+/* ==================== ABOUT ==================== */
+function viewAbout(){
+  const root=document.createElement("section"); root.className="wrap";
+  const c=document.createElement("div"); c.className="card";
+  c.innerHTML=`
+    <div class="title" style="font-size:18px">Tentang</div>
+    <p class="muted">Latihan JLPT (N5–N3) satu file HTML: kosakata, tata bahasa, membaca, mendengar (TTS), bicara (ASR). Cocok untuk deploy Netlify/Vercel/GitHub Pages.</p>
+    <ul class="muted">
+      <li>Timer per level: N5 25', N4 30', N3 35'.</li>
+      <li>Hasil bisa diunduh JSON.</li>
+      <li>Tambah bank soal dengan mengedit <code>DB.pool</code> di file ini.</li>
+    </ul>
+    <button class="btn" id="back">Kembali</button>
+  `;
+  $("#back",c).onclick=()=>viewHome();
+  root.appendChild(c);
+  setView(root);
+}
+
+/* ==================== BOOT ==================== */
+function boot(){
+  document.getElementById("startBtn").onclick=()=>startExam();
+  document.getElementById("aboutBtn").onclick=()=>viewAbout();
+  viewHome();
+  if("speechSynthesis" in window){ loadJPVoice().then(v=>State.voice=v); }
+  State.rec = initASR();
+}
+document.addEventListener("DOMContentLoaded", boot);
+</script>
+</body>
+</html>
